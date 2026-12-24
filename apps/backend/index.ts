@@ -3,7 +3,7 @@ import cors from "cors";
 import bcrypt from "bcrypt";
 import { prisma, connectToDatabase } from "db/client";
 import { CreateWorkflowSchema, SigninSchema, SignupSchema, UpdateWorkflowSchema } from "common";
-import { authenticateToken, createToken, type AuthenticatedRequest } from "./auth-middleware";
+import { authenticateToken, createToken, getJwtSecret, type AuthenticatedRequest } from "./auth-middleware";
 
 const SALT_ROUNDS = 12;
 
@@ -374,6 +374,7 @@ app.get("/workflow/execution/:workflowId", authenticateToken, async (req: Authen
 
 const startServer = async () => {
     try {
+        getJwtSecret();
         const databaseUrl = process.env.DATABASE_URL;
 
         if (!databaseUrl) {

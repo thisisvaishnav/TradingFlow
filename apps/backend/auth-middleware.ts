@@ -9,13 +9,12 @@ const JWT_EXPIRY = "7d";
 
 
 
-const getJwtSecret = () => {
+export const getJwtSecret = () => {
     const jwtSecret = process.env.JWT_SECRET;
-    if (jwtSecret) {
-        return jwtSecret;
+    if (!jwtSecret || Buffer.byteLength(jwtSecret.trim(), "utf8") < 32) {
+        throw new Error("JWT_SECRET must be a strong random secret of at least 32 bytes");
     }
-    console.warn("JWT_SECRET is not set. Using a fallback secret for development.");
-    return "dev_jwt_secret_change_me";
+    return jwtSecret;
 };
 
 
@@ -23,7 +22,7 @@ export const createToken = (userId: string, username: string) => {
     return jwt.sign(
         { userId, username },
         getJwtSecret(),
-        { expiresIn: JWT_EXPIRY }
+        { expiresIn: JWT_EXPIRY, algorithm: "HS256" }
     );
 };
 
@@ -44,8 +43,8 @@ export const authenticateToken = (req: AuthenticatedRequest, res: Response, next
     }
 
     try {
-        const decoded = jwt.verify(token, getJwtSecret()) as JwtPayload & { userId?: string };
-        if (!decoded.userId) {
+        const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ["HS256"] }) as JwtPayload & { userId?: string };
+        if (typeof decoded.userId !== "string" || !decoded.userId) {
             return res.status(401).json({
                 message: "Unauthorized: invalid token payload"
             });
