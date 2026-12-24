@@ -1,4 +1,5 @@
 import { executeEmail } from "./email.ts";
+import { executeTelegram } from "./telegram.ts";
 
 export type NotificationResult = {
   success: boolean;
@@ -11,10 +12,12 @@ export type NotificationHandler = (
 
 const notificationHandlers: Record<string, NotificationHandler> = {
   Email: executeEmail,
+  Telegram: executeTelegram,
 };
 
 export const getNotificationHandler = (
   nodeType: string,
 ): NotificationHandler | null => {
-  return notificationHandlers[nodeType] ?? null;
+  if (!Object.hasOwn(notificationHandlers, nodeType)) return null;
+  return notificationHandlers[nodeType]!;
 };
