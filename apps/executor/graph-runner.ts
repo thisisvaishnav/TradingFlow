@@ -1,4 +1,5 @@
 import type { TradingMetadata } from "common";
+import { normalizeNodeKind } from "./node-kind";
 import { getExchangeAdapter } from "./exchange-adapters/index.ts";
 import { getNotificationHandler } from "./notification-handlers/index.ts";
 import {
@@ -35,7 +36,7 @@ const KIND_LABELS: Record<string, string> = {
 
 const getNodeDisplayName = (node: WorkflowNode): string => {
   const typeLabel = NODE_TYPE_LABELS[node.type ?? ""] ?? node.type ?? "Unknown";
-  const kindLabel = KIND_LABELS[node.data.kind] ?? node.data.kind;
+  const kindLabel = KIND_LABELS[normalizeNodeKind(node.data.kind) ?? ""] ?? node.data.kind;
   return `${typeLabel} (${kindLabel})`;
 };
 
@@ -130,7 +131,7 @@ export const executeWorkflowFromTrigger = async (
     });
 
     try {
-      const isNotification = node.data.kind === "NOTIFICATION" || node.type === "Email" || node.type === "Telegram";
+      const isNotification = normalizeNodeKind(node.data.kind) === "NOTIFICATION" || node.type === "Email" || node.type === "Telegram";
 
       if (isNotification) {
         const handler = getNotificationHandler(node.type ?? "");
