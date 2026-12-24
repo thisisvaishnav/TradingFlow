@@ -1,4 +1,5 @@
 import { prisma, connectToDatabase } from "db/client";
+import { normalizeNodeKind } from "./node-kind";
 import type { PriceTriggerMetadata, TimerNodeMetadata } from "common";
 import {
   evaluatePriceTrigger,
@@ -18,7 +19,7 @@ let isShuttingDown = false;
 let pollTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
 const isTriggerNode = (node: WorkflowNode): boolean => {
-  return node.data.kind === "TRIGGER";
+  return normalizeNodeKind(node.data?.kind) === "TRIGGER";
 };
 
 const inferTriggerType = (
