@@ -1,8 +1,6 @@
 name: Deploy to Production
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -11,6 +9,7 @@ concurrency:
 
 jobs:
   ci:
+    if: github.ref == 'refs/heads/main'
     name: CI Checks
     uses: ./.github/workflows/ci.yml
     secrets: inherit
