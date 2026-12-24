@@ -2,6 +2,7 @@ import type { TradingMetadata } from "common";
 import { executeHyperliquid } from "./hyperliquid.ts";
 import { executeBackpack } from "./backpack.ts";
 import { executeLighter } from "./lighter.ts";
+import { guardExchangeAdapter } from "./execution-policy";
 
 export type ExchangeResult = {
   success: boolean;
@@ -22,5 +23,6 @@ const exchangeAdapters: Record<string, ExchangeAdapter> = {
 export const getExchangeAdapter = (
   nodeType: string,
 ): ExchangeAdapter | null => {
-  return exchangeAdapters[nodeType] ?? null;
+  if (!Object.hasOwn(exchangeAdapters, nodeType)) return null;
+  return guardExchangeAdapter(exchangeAdapters[nodeType]!);
 };
