@@ -1,8 +1,6 @@
 name: Docker Build & Deploy — TradingFlow
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -15,6 +13,7 @@ env:
 jobs:
   # ─── 1. Run existing CI checks first ───────────────────────────────────────
   ci:
+    if: github.ref == 'refs/heads/main'
     name: CI Checks
     uses: ./.github/workflows/ci.yml
     secrets: inherit
